@@ -41,9 +41,9 @@ except (OSError, ImportError, AttributeError, ValueError, pickle.UnpicklingError
 
 category_options = dict(zip(artifact["categorical_columns"], artifact["encoder"].categories_))
 st.title("Прогнозирование стоимости автомобиля с помощью Ridge регрессии")
-prediction_tab, eda_tab, coefficients_tab = st.tabs(["Прогноз", "EDA", "Коэффициенты"])
+section = st.radio("Раздел", ["Прогноз", "EDA", "Коэффициенты"], horizontal=True)
 
-with prediction_tab:
+if section == "Прогноз":
     st.subheader("Одна машина")
     st.caption("Числовые технические характеристики можно оставить пустыми: используются медианы train")
     with st.form("car"):
@@ -136,7 +136,7 @@ with prediction_tab:
                 file_name="predictions.csv", mime="text/csv", on_click="ignore",
             )
 
-with eda_tab:
+elif section == "EDA":
     st.subheader("Данные для обучения")
     if not DATA_PATH.is_file():
         st.error("Не найден train_eda.csv рядом с app.py")
@@ -190,7 +190,7 @@ with eda_tab:
         st.pyplot(fig)
         plt.close(fig)
 
-with coefficients_tab:
+elif section == "Коэффициенты":
     st.subheader("Коэффициенты сохраненной модели")
     st.caption("Коэффициенты относятся к стандартизованным признакам и логарифму цены")
     ridge = artifact["model"].regressor_.named_steps["model"]
